@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
-import { TEASER_MOVIE_ID } from './VideoModal'
 import zentai from '../images/nova-zentai.jpg'
 import secondSession from '../images/2.0-2nd.jpg'
 import thirdSession from '../images/cncn2-3rd.jpg'
@@ -9,6 +8,7 @@ import odorimai from '../images/小鳥舞.jpg'
 import keyVisual from '../images/cncn5-ogp.jpg'
 
 const TICKET_URL = 'https://livepocket.jp/e/6pkrl'
+const TEASER_MOVIE_ID = 'ysXBB6pNGIg'
 
 const Main = (props) => {
   const [activeSessionTab, setActiveSessionTab] = useState('1st')

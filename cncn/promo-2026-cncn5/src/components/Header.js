@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import { TEASER_MOVIE_ID } from './VideoModal'
 
 const NAV_ARTICLES = [
   { id: 'concept', label: 'CONCEPT' },
@@ -9,7 +8,7 @@ const NAV_ARTICLES = [
   { id: 'ticket', label: 'Ticket' },
 ]
 
-const Header = ({ onOpenArticle, onOpenVideo, timeout }) => {
+const Header = ({ onOpenArticle, timeout }) => {
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -57,18 +56,6 @@ const Header = ({ onOpenArticle, onOpenVideo, timeout }) => {
               </a>
             </li>
           ))}
-          <li>
-            <a
-              className="use-border"
-              href={`https://www.youtube.com/watch?v=${TEASER_MOVIE_ID}`}
-              onClick={(event) => {
-                event.preventDefault()
-                onOpenVideo()
-              }}
-            >
-              Teaser Movie
-            </a>
-          </li>
         </ul>
       </nav>
     </header>
@@ -77,7 +64,6 @@ const Header = ({ onOpenArticle, onOpenVideo, timeout }) => {
 
 Header.propTypes = {
   onOpenArticle: PropTypes.func.isRequired,
-  onOpenVideo: PropTypes.func.isRequired,
   timeout: PropTypes.bool,
 }
 
