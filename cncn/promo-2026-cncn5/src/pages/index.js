@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { graphql, useStaticQuery } from 'gatsby'
 import Layout from '../components/layout'
 
 import Header from '../components/Header'
+import Main from '../components/Main'
 import Footer from '../components/Footer'
 import VideoModal from '../components/VideoModal'
 import ogpImage from '../images/cncn5-ogp.jpg'
@@ -13,7 +14,44 @@ const DESCRIPTION =
 const IndexPage = ({ location }) => {
   const [loading, setLoading] = useState('is-loading')
   const [isVideoOpen, setIsVideoOpen] = useState(false)
+  const [isArticleVisible, setIsArticleVisible] = useState(false)
+  const [timeout, setTimeoutState] = useState(false)
+  const [articleTimeout, setArticleTimeout] = useState(false)
+  const [article, setArticle] = useState('')
+  const wrapperRef = useRef(null)
+  const isArticleVisibleRef = useRef(false)
   const closeVideo = useCallback(() => setIsVideoOpen(false), [])
+
+  useEffect(() => {
+    isArticleVisibleRef.current = isArticleVisible
+  }, [isArticleVisible])
+
+  const openArticle = useCallback((nextArticle, delay = 0) => {
+    setTimeout(() => {
+      setIsArticleVisible(true)
+      setArticle(nextArticle)
+    }, delay)
+    setTimeout(() => setTimeoutState(true), delay + 325)
+    setTimeout(() => setArticleTimeout(true), delay + 350)
+  }, [])
+
+  const closeArticle = useCallback(() => {
+    setArticleTimeout(false)
+    setTimeout(() => setTimeoutState(false), 325)
+    setTimeout(() => {
+      setIsArticleVisible(false)
+      setArticle('')
+    }, 350)
+  }, [])
+
+  const changeArticle = useCallback(
+    (nextArticle) => openArticle(nextArticle, 400),
+    [openArticle]
+  )
+
+  const setWrapperRef = useCallback((node) => {
+    wrapperRef.current = node
+  }, [])
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -23,12 +61,42 @@ const IndexPage = ({ location }) => {
     return () => clearTimeout(timeoutId)
   }, [])
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (!wrapperRef.current || wrapperRef.current.contains(event.target)) {
+        return
+      }
+      if (!isArticleVisibleRef.current) {
+        return
+      }
+      closeArticle()
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [closeArticle])
+
   return (
     <Layout location={location}>
-      <div className={`body ${loading}`}>
+      <div
+        className={`body ${loading} ${isArticleVisible ? 'is-article-visible' : ''}`}
+      >
         <div id="wrapper">
-          <Header onOpenVideo={() => setIsVideoOpen(true)} />
-          <Footer />
+          <Header
+            onOpenArticle={openArticle}
+            onOpenVideo={() => setIsVideoOpen(true)}
+            timeout={timeout}
+          />
+          <Main
+            timeout={timeout}
+            articleTimeout={articleTimeout}
+            article={article}
+            onCloseArticle={closeArticle}
+            onOpenArticle={changeArticle}
+            setWrapperRef={setWrapperRef}
+          />
+          <Footer timeout={timeout} />
           {isVideoOpen && <VideoModal onClose={closeVideo} />}
         </div>
         <div id="bg"></div>
